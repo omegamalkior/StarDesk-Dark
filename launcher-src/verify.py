@@ -51,9 +51,11 @@ rx=re.compile(b'|'.join(re.escape(o) for o,n,a in P)); idx={o:j for j,(o,n,a) in
 for name,va,vs in secs:
     if not (name.startswith(b'.rdata') or name.startswith(b'.rsrc') or name.rstrip(b'\0')==b'.data'): continue
     seg=bytes(exp[va:va+vs]); exp[va:va+vs]=rx.sub(lambda m:new[idx[m.group(0)]],seg)
-for o,n,a in json.load(open('codepatch.json')):
-    o=bytes.fromhex(o); k=bytes(exp).find(o)
-    if k>=0: exp[k:k+len(o)]=bytes.fromhex(a if theme else n)
+CP=json.load(open("codepatch.json"))
+_e=bytes(exp); cnt=[_e.count(bytes.fromhex(x[0])) for x in CP]; pos=[_e.find(bytes.fromhex(x[0])) for x in CP]   # locate all first
+for j,(o,n,a,*g) in enumerate(CP):
+    if g and any(cnt[k]!=1 for k,x in enumerate(CP) if x[3:]==g): continue
+    if pos[j]>=0: exp[pos[j]:pos[j]+len(bytes.fromhex(o))]=bytes.fromhex(a if theme else n)
 got=open(out,'rb').read()
 diff=sum(1 for i in range(0,len(got),4096) if got[i:i+4096]!=exp[i:i+4096])
 changed=sum(1 for i in range(0,len(got),4096) if got[i:i+4096]!=img[i:i+4096])

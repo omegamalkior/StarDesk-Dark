@@ -13,7 +13,7 @@ D=json.load(open('dark.json'))
 out=[]
 for n,old,c in D:
     r,g,b,a=c
-    if n in ('kFillWindowPanel','kFillPanelBackground','kFillGray249','kFillGray249Blue','kFillBlueGray248','kFillBlueGray249','kFillBlueGray248Alt','kFillGray252','kFillAlmostWhite'):
+    if n in ('kFillWindowPanel','kFillPanelBackground','kFillGray249','kFillGray249Blue','kFillBlueGray248','kFillBlueGray249','kFillBlueGray248Alt','kFillGray252','kFillGray250','kFillAlmostWhite'):
         new=(0,0,0)
     elif n=='kFillSolidWhite': new=(12,12,12)
     elif n.startswith('kBorder') and not (r==g==b==255): new=amo(r,g,b,0.75)

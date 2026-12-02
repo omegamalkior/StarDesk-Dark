@@ -424,7 +424,11 @@ static int patch(HANDLE hp) {
             if (pending) flush(hp, rb, buf, ps, pe);
         }
     }
-    /* 3. a few instructions in the code: which colour the remote-session tabs are painted with */
+    /* 3. a few instructions in the code (remote-session tabs, Off-switch knob, Mica, ...). First find every
+       pattern, then apply a group only if each of its patterns was found exactly once: a jump into a code cave
+       is never written unless the cave itself is there (a different StarDesk build must not crash). */
+    static unsigned char *codeat[NCODE]; static unsigned char codecnt[NCODE];
+    for (int j = 0; j < NCODE; j++) { codeat[j] = NULL; codecnt[j] = 0; }
     sec = hdr + nt + 24 + opt;
     for (unsigned s = 0; s < nsec && s < 40; s++, sec += 40) {
         if (!(sec[0] == '.' && sec[1] == 't' && sec[2] == 'e' && sec[3] == 'x' && sec[4] == 't')) continue;
@@ -433,19 +437,27 @@ static int patch(HANDLE hp) {
             SIZE_T want = vsize - off; if (want > CH + CODELEN) want = CH + CODELEN;
             if (!ReadProcessMemory(hp, base + va + off, buf, want, &got)) continue;
             SIZE_T limit = (got == CH + CODELEN) ? CH : got;
-            for (SIZE_T i = 0; i + CODELEN <= got && i < limit; i++) {
+            for (SIZE_T i = 0; i < got && i < limit; i++) {
                 for (int j = 0; j < NCODE; j++) {
-                    if (buf[i] != kCodeOld[j][0] || buf[i + 1] != kCodeOld[j][1]) continue;
-                    int L = kCodeLen[j], q = 2; while (q < L && buf[i + q] == kCodeOld[j][q]) q++;
+                    int L = kCodeLen[j];
+                    if (i + L > got || buf[i] != kCodeOld[j][0] || buf[i + 1] != kCodeOld[j][1]) continue;
+                    int q = 2; while (q < L && buf[i + q] == kCodeOld[j][q]) q++;
                     if (q < L) continue;
-                    unsigned char *at = base + va + off + i; DWORD old; SIZE_T n;
-                    if (VirtualProtectEx(hp, at, L, 0x40 /*PAGE_EXECUTE_READWRITE*/, &old)) {
-                        WriteProcessMemory(hp, at, g_theme ? kCodeNewA[j] : kCodeNew[j], L, &n);
-                        VirtualProtectEx(hp, at, L, old, &old);
-                        FlushInstructionCache(hp, at, L);
-                    }
+                    if (codecnt[j] < 255) codecnt[j]++;
+                    codeat[j] = base + va + off + i;
                 }
             }
+        }
+    }
+    for (int j = 0; j < NCODE; j++) {
+        int ok = 1;
+        for (int k = 0; k < NCODE; k++) if (kCodeGroup[k] == kCodeGroup[j] && codecnt[k] != 1) ok = 0;
+        if (!ok) continue;
+        unsigned char *at = codeat[j]; int L = kCodeLen[j]; DWORD old; SIZE_T n;
+        if (VirtualProtectEx(hp, at, L, 0x40 /*PAGE_EXECUTE_READWRITE*/, &old)) {
+            WriteProcessMemory(hp, at, g_theme ? kCodeNewA[j] : kCodeNew[j], L, &n);
+            VirtualProtectEx(hp, at, L, old, &old);
+            FlushInstructionCache(hp, at, L);
         }
     }
     VirtualFree(buf, 0, 0x8000);
@@ -638,6 +650,8 @@ void WinMainCRTStartup(void) {
     if (*cl == '"') { cl++; while (*cl && *cl != '"') cl++; if (*cl) cl++; }
     else while (*cl && *cl != ' ' && *cl != '\t') cl++;
     while (*cl == ' ' || *cl == '\t') cl++;
+    /* some callers (PowerShell's Start-Process) leave trailing blanks: drop them so --settings etc. match */
+    { int n = wlen(cl); while (n && (cl[n - 1] == ' ' || cl[n - 1] == '\t')) cl[--n] = 0; }
     if (cl[0] == '-' && cl[1] == '-' && cl[2] == 'w' && cl[3] == 'a' && cl[4] == 't' && cl[5] == 'c' && cl[6] == 'h') {
         WCHAR *p = cl + 7; while (*p == ' ') p++;
         if (*p == '"') p++;

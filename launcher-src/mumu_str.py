@@ -1,7 +1,8 @@
 import json,re
 exec(open('mumu.py').read().split('# ---- table ----')[0])
 d=open('stardesk/bin/StarDesk.exe','rb').read()
-rd=d[0x223ac00:0x223ac00+0x4832379]
+import sys; sys.path.insert(0, '.'); from pe import PE
+_n, _va, _vs, _ro, _rs = PE('stardesk/bin/StarDesk.exe').sec('.rdata'); rd = d[_ro:_ro + _vs]   # .rdata of this StarDesk build
 def hexmap(b):
     def rep(m):
         h=m.group(1).decode(); a=h[:2] if len(h)==8 else ''; rgb=h[-6:]
@@ -48,6 +49,6 @@ allo=[o.encode('latin1') if isinstance(o,str) else o for o,_,_ in out]+[o for o,
 for a_ in allo:
     for b_ in allo:
         if a_!=b_ and b_.startswith(a_): print('PREFIX CLASH',a_[:40],b_[:40])
-json.dump({'base':out,'extra':[[o.hex(),n.hex()] for o,n in extra]},open('strpatch_mumu.json','w'))
+json.dump({'base':out,'extra':sorted([o.hex(),n.hex()] for o,n in extra)},open('strpatch_mumu.json','w'))   # sorted: same file on every run
 print(len(extra),'new blue patterns'); 
 for o,n in extra[:12]: print(' ',o[:70],'->',n[:70])

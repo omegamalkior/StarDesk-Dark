@@ -5,6 +5,10 @@
 # but its file name is a guess. [verified] means the function was located in the 1.6.0.166 binary and
 # checked against its machine code (what it calls, which colour token it reads); the notes say what was found. Hunks show only the lines to add or change, anchored by the function
 # they belong in, so they will not apply with `git apply` - place each by hand.
+#
+# StarDesk 2.0.0.268: the token lookup (now a table of 256 values; 2.0 appended kFillGray250) and the
+# functions behind the TabItem, ToggleSwitch, NrdToastWidget, icon-button, NrdWindowEffect and
+# VideoContentTitle hunks were found again in the 2.0 binary. The other notes are from 1.6.0.166.
 
 diff --git a/src/client_ui/CMakeLists.txt b/src/client_ui/CMakeLists.txt   [inferred]
 @@ client_ui target sources @@

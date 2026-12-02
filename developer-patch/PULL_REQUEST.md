@@ -1,6 +1,6 @@
 # Add Dark and AMOLED themes with a toggle that can switch between them
 
-**`feature/dark-theme` → `main`** · 13 commits · 157 files changed · +3,222 lines
+**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,262 lines
 
 ## Summary
 
@@ -10,11 +10,11 @@ The client also gets two optional settings:
 - *Match Windows*, which follows Windows' light/dark app mode live.
 - *Use my Windows accent colour*, which replaces the built-in cyan with the user's Windows accent colour.
 
-This is the source-level version of the *StarDesk Dark* mod, which has been running against the shipping 1.6.0.166 client. Every colour and picture here was checked on screen through that mod.
+This is the source-level version of the *StarDesk Dark* mod, which ran against the shipping 1.6.0.166 client and now runs against 2.0.0.268. Every colour and picture here was checked on screen through that mod.
 
 ## Why
 
-StarDesk is light-only. Many people use Windows in dark mode, and a bright remote-desktop window next to dark apps is hard on the eyes at night. The client already routes almost every colour through `client::theme::ThemeColorToken` (255 tokens), so a dark theme is mostly a second set of values plus a way to switch between them.
+StarDesk is light-only. Many people use Windows in dark mode, and a bright remote-desktop window next to dark apps is hard on the eyes at night. The client already routes almost every colour through `client::theme::ThemeColorToken` (256 tokens in 2.0), so a dark theme is mostly a second set of values plus a way to switch between them.
 
 ## What changes
 
@@ -22,8 +22,8 @@ StarDesk is light-only. Many people use Windows in dark mode, and a bright remot
 
 | File | What it does |
 |---|---|
-| `src/client_ui/uikit/theme/theme_palettes.h` | Light / Dark / AMOLED values for all 255 tokens, in enum order, plus each token's accent role. Generated. |
-| `src/client_ui/uikit/theme/dark_color_maps.h` | Light colours written straight into stylesheets (46) and SVGs (211), with their dark replacements. Generated; a stop-gap until they become tokens. |
+| `src/client_ui/uikit/theme/theme_palettes.h` | Light / Dark / AMOLED values for all 256 tokens, in enum order, plus each token's accent role. Generated. |
+| `src/client_ui/uikit/theme/dark_color_maps.h` | Light colours written straight into stylesheets (57) and SVGs (220), with their dark replacements. Generated; a stop-gap until they become tokens. |
 | `src/client_ui/uikit/theme/theme_manager.h/.cpp` | The active mode. Resolves `@ThemeColor(...)`, re-styles every open window on a switch, follows Windows' mode and accent, sets the dark `QPalette`, and gives every window a dark native frame. |
 | `src/client_ui/uikit/theme/themed_svg.h/.cpp` | SVG icons and control backgrounds recoloured for the active mode, cached per mode. |
 | `src/client_ui/uikit/theme/themed_asset.h/.cpp` | `themedAsset(path)`: the dark / AMOLED version of a PNG or ICO when there is one. |
@@ -54,6 +54,15 @@ Listed in `docs/theme/integration-points.diff`, one hunk per call site:
 - **Get Started / sign-in, Delete Account, icon+text buttons**: their stylesheets have fixed colours; switch them to `@ThemeColor` tokens (listed in `hardcoded_colors_dark.csv`).
 - **`settings_content.cpp`** inserts the new row.
 - **CMake**: new sources, the `.qrc`, `Qt5::Svg` and `dwmapi`.
+
+### StarDesk 2.0.0.268
+
+The last commit brings the branch up to date with the 2.0 client:
+
+- **New token `kFillGray250`** (#FAFAFA), which 2.0 appends to `ThemeColorToken`. Dark `#343434`, AMOLED black.
+- **2.0 icon greys.** 2.0 draws spinners, close, help and chevron glyphs and the port-mapping icons in `#606266` (plus `#646464` / `#626263`); they get the same light grey as the other icons. Disabled glyphs (`#8A8D91`, `#A7A7A7`) are dimmer.
+- **Membership screens.** `MemberStateCard`, `MemberBenefitCard`, `CancelGuidePanel` and their buttons have fixed light stylesheets. They get dark cards, a light call-to-action button with dark text, and the accent blue button. These 11 stylesheets are in `dark_color_maps.h` until they use tokens.
+- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. All 14 of the mod's code patches apply there and were checked on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
 
 ## Problems this fixes that a plain palette swap would not
 
@@ -98,13 +107,14 @@ The dark palettes are role-based rather than inverted. Values follow Microsoft's
    - *Get Started* sign-in (dark buttons, white text).
    - File transfer, toasts and tooltips.
    - A remote session: tab bar, selected and hovered tabs, connecting window, in-session menu.
+   - The membership screens (account centre: plan card, benefits, cancel guide) and the 2.0 spinner, close and help icons.
 3. *Match Windows*: flip Windows' app mode while StarDesk is open.
 4. *Use my Windows accent colour*: change the accent in Windows Settings.
 5. Light mode: no visual change from `main`.
 
 ## Notes for reviewers
 
-- **Not compiled against your tree.** This was written without access to the StarDesk source. The new files use only the public Qt 5.12+ API and the class and token names visible in the 1.6.0.166 client.
+- **Not compiled against your tree.** This was written without access to the StarDesk source. The new files use only the public Qt 5.12+ API and the class and token names visible in the 1.6.0.166 and 2.0.0.268 clients.
 - **Approximate hunks.** The hunks in `integration-points.diff` are anchored by function, not by line. Paths marked *[inferred]* are where we expect the class to live.
 - **Generated headers.** `theme_palettes.h` and `dark_color_maps.h` are generated. To add a token later, append one entry to each array in enum order.
 - **Web views.** Feedback, message centre, cloud devices and purchase history are WebView2 pages. In dark modes they get Chromium's dark mode through the WebView2 environment (call site in the diff). Pages without their own dark style are darkened automatically, so a real `prefers-color-scheme: dark` style for them would look better.

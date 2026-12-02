@@ -7,8 +7,8 @@ This is the source-level version of the *StarDesk Dark* mod. The mod swaps colou
 launch; this package does the same thing properly inside the client, so it can be maintained and
 shipped with future versions.
 
-> Written against the public Qt 5.12+ API and the behaviour of StarDesk client 1.6.0.166
-> (Qt 5 Widgets + ui_kit + `client::theme::ThemeColorToken`, 255 tokens). It has not been compiled
+> Written against the public Qt 5.12+ API and the behaviour of StarDesk client 1.6.0.166, and updated
+> for 2.0.0.268 (Qt 5 Widgets + ui_kit + `client::theme::ThemeColorToken`, 256 tokens in 2.0). It has not been compiled
 > against the StarDesk source tree, which is not public; names of StarDesk classes and widgets
 > below are the ones visible in the shipping client.
 
@@ -16,8 +16,8 @@ shipped with future versions.
 
 | Path | What it is |
 |---|---|
-| `src/client_ui/uikit/theme/theme_palettes.h` | Light, Dark (MuMuPlayer style) and AMOLED colours for all 255 `ThemeColorToken`s, in enum order. Generated. |
-| `src/client_ui/uikit/theme/dark_color_maps.h` | The light colours that are written straight into stylesheets (46) and SVG artwork (211), with Dark and AMOLED replacements. Generated. |
+| `src/client_ui/uikit/theme/theme_palettes.h` | Light, Dark (MuMuPlayer style) and AMOLED colours for all 256 `ThemeColorToken`s, in enum order. Generated. |
+| `src/client_ui/uikit/theme/dark_color_maps.h` | The light colours that are written straight into stylesheets (57) and SVG artwork (220), with Dark and AMOLED replacements. Generated. |
 | `src/client_ui/uikit/theme/theme_manager.h/.cpp` | Owns the active mode, resolves `@ThemeColor(kToken)`, re-styles every open window on a switch, saves the choice (`QSettings: appearance/theme`). |
 | `src/client_ui/uikit/theme/themed_svg.h/.cpp` | Loads SVG icons/backgrounds recoloured for the active mode (black glyphs to white, light boxes to dark, blue to cyan). Also used for `url(:/...svg)` in stylesheets. |
 | `src/client_ui/uikit/theme/themed_asset.h/.cpp` | `themedAsset(path)`: the dark / AMOLED version of a picture when the active mode has one. |

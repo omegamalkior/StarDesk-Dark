@@ -89,7 +89,7 @@ private:
     ThemeMode effective_ = ThemeMode::Light;
     bool useAccent_ = false;
     bool initialized_ = false;
-    unsigned int table_[255] = {};        // active palette, with the accent applied
+    unsigned int table_[256] = {};        // active palette (palette::kTokenCount entries), with the accent applied
     unsigned char accent_[8][4] = {};     // Windows AccentPalette, Light3 .. Dark3
     bool haveAccent_ = false;
     QHash<QString, int> tokenIndex_;   // "kFillSolidWhite" -> index

@@ -1,3 +1,4 @@
+import os
 import json, re
 exec(open('amoled.py').read().split('# ---- table ----')[0])   # amo()
 # ---- palette header (dark + amoled tables) ----
@@ -43,6 +44,8 @@ if os.environ.get('WITH_Z') and os.path.exists('zpatch.json'):
     _h=b'color: #0c0c0c; margin: 0;'; P.append((_h,b'color: #E6E6E6; margin: 0;',b'color: #E6E6E6; margin: 0;'))
     # UTF-16 stylesheets (Get Started / sign-in, Delete Account, icon+text buttons) - see wstrpatch.py
     P+=[(bytes.fromhex(o),bytes.fromhex(n),bytes.fromhex(a)) for o,n,a in json.load(open('wstrpatch.json'))]
+    # StarDesk 2.0: new glyph greys and the membership screens' stylesheets - see patch20.py
+    P+=[(bytes.fromhex(o),bytes.fromhex(n),bytes.fromhex(a)) for o,n,a in json.load(open('patch20.json'))]
 # TEXT_TOKEN_SWAPS: some stylesheets colour text with a *fill* token (black overlay). In dark mode those
 # stay dark, so the text vanishes (e.g. the verification code). Point them at the matching text token.
 for sp in ('color: ','color:'):
@@ -68,6 +71,10 @@ P=[(o,_tier(o,n),_tier(o,a)) for o,n,a in P]
 # in another icon) must stay light - they aren't backgrounds.
 _GLYPH={b'fill="#DEF0FF"':b'fill="#FFFFFF"',b'stroke="#DEF0FF"':b'stroke="#FFFFFF"'}
 P=[(o,_GLYPH.get(o,n),_GLYPH.get(o,a)) for o,n,a in P]
+# keep only patterns that occur in the StarDesk build this launcher is for (stardesk/bin/StarDesk.exe)
+if os.path.exists('stardesk/bin/StarDesk.exe'):
+    _exe=open('stardesk/bin/StarDesk.exe','rb').read(); _n=len(P)
+    P=[t for t in P if t[0] in _exe]; print('patterns kept for this StarDesk build: %d of %d'%(len(P),_n))
 P.sort(key=lambda t:(t[0][:2],-len(t[0]),t[0]))   # same first bytes: longest pattern first (a whole-icon fix beats a shorter one)
 for o,n,a in P: assert len(o)==len(n)==len(a)
 def carr(name,b): return 'static const unsigned char %s[%d]={%s};\n'%(name,len(b),','.join(str(c) for c in b))

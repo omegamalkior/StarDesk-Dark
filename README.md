@@ -1,7 +1,7 @@
 # StarDesk Dark
 
 An unofficial dark theme for the StarDesk remote desktop client on Windows
-(built and tested against **StarDesk 1.6.0**, build 1.6.0.166).
+(built and tested against **StarDesk 2.0.0.268**; the 1.0 release was for 1.6.0.166).
 
 Themes: **Dark** (grey, in the style of MuMuPlayer's dark mode), **AMOLED** (pure black),
 **Windows accent colour**, and **Match Windows** (follows the Windows light/dark setting).
@@ -16,13 +16,13 @@ Both are in the same release on the [Releases](../../releases) page.
 | Download | Who it is for | What it is |
 | --- | --- | --- |
 | `StarDesk-Dark-Easy-Patch.zip` | Anyone who uses StarDesk | One installer. Your normal StarDesk shortcuts open StarDesk dark. |
-| `StarDesk-Dark-Developer-Patch.zip` | StarDesk's developers | The same theme written as C++/Qt source, laid out as a pull request (14 git patches). |
+| `StarDesk-Dark-Developer-Patch.zip` | StarDesk's developers | The same theme written as C++/Qt source, laid out as a pull request (15 git patches). |
 
 The release also has GitHub's automatic **Source code (zip)** download, which is this whole repository.
 
 ### Easy Patch - how to use
 
-1. Install StarDesk 1.6.0 if you have not already.
+1. Install StarDesk 2.0.0.268 if you have not already.
 2. Download `StarDesk-Dark-Easy-Patch.zip` from the release and unzip it.
 3. Double-click **Install StarDesk Dark** and choose **Yes** when Windows asks.
 4. Pick Dark or AMOLED any time from **Start > StarDesk Dark Settings**.
@@ -45,23 +45,26 @@ Windows SmartScreen may warn about the installer because it is not code-signed.
 
 ### Building the launcher
 
-Needs `clang`, `lld-link`, `llvm-dlltool` and Python 3 (any OS), plus a copy of StarDesk 1.6.0:
+Needs `clang`, `lld-link`, `llvm-dlltool` and Python 3 (any OS), plus a copy of StarDesk 2.0.0.268:
 
 ```sh
 cd launcher-src
 ln -s "/path/to/StarDesk" stardesk      # the folder that contains bin/StarDesk.exe
-sh build.sh                             # writes StarDeskDark.exe
+sh build.sh                             # writes StarDeskDark.exe (PYTHON=py sh build.sh on Windows)
 ```
 
-`build.sh` rebuilds from the patch data (`*.json`) in the folder. The other Python scripts are the
-one-off generators that produced that data from StarDesk 1.6.0; they are kept for reference and some
-expect intermediate files that are not in the repository. `harness.c` and `verify.py` check the
+`build.sh` rebuilds from the patch data (`*.json`) in the folder. Patterns that the StarDesk copy doesn't
+contain are dropped at build time, so the 1.6 data can stay in place. `patch20.py` adds the colours that
+are new in 2.0 (icon greys and the membership screens), and `codepatch.py` finds the small code patches in
+the 2.0 binary (`codepatch_1.6.py` is the 1.6 version). The other Python scripts are the one-off generators
+that produced the data from StarDesk 1.6.0; they are kept for reference and some expect intermediate files
+that are not in the repository. `harness.c` and `verify.py` check the
 patched result byte-for-byte without running Windows.
 
 ### Developer patch
 
 StarDesk's client is closed source, so the developer patch was written without it. File paths follow
-the source layout visible in the 1.6.0.166 client, new files are complete, and changes to existing
+the source layout visible in the 1.6.0.166 client (unchanged in 2.0.0.268), new files are complete, and changes to existing
 files are in `developer-patch/docs/theme/integration-points.diff`, anchored by function and marked
 `[verified]`, `[likely]` or `[inferred]`. Start with `developer-patch/PULL_REQUEST.md`.
 
@@ -69,4 +72,4 @@ files are in `developer-patch/docs/theme/integration-points.diff`, anchored by f
 
 - StarDesk, its name, logo and artwork belong to their owners. The recoloured artwork here is derived
   from StarDesk's own and is included only so the theme can be applied.
-- Tested on Windows 11 with StarDesk 1.6.0.
+- Tested on Windows 11 with StarDesk 2.0.0.268 (Dark, AMOLED and accent colour).
