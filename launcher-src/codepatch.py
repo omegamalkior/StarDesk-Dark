@@ -142,6 +142,47 @@ G+=1; o=at(MS,18); n_=bytearray(o); assert n_[9]==2; n_[9]=1; add(o,bytes(n_),by
 V=find1('ff 15 ?? ?? ?? ?? 90 ba 90 00 00 00 48 8d 4c 24 40 e8','video title')-1
 o=at(V,21); assert o[8]==0xba and o[9]==N.index('kBorderCoolGray')
 G+=1; add(o,tok(o,9,'kBorderGray240'),tok(o,9,'kFillWindowPanel'),G)
+# "Add devices" panel (all_device::UserHelpGuide::paintEvent): the rounded rect is filled with QColor(255,255,255,255)
+# (red, green and blue all come from edx). Fill it with the card surface instead, so its white text shows.
+M_=json.load(open('mumu.json')); A_=json.load(open('amoled.json'))
+SURF_D=next(c for n,o,c in M_ if n=='kFillSolidWhite'); SURF_A=next(c for n,o,c in A_ if n=='kFillSolidWhite')
+assert SURF_D[0]==SURF_D[1]==SURF_D[2] and SURF_A[0]==SURF_A[1]==SURF_A[2]
+UH=find1('c7 44 24 20 1a 00 00 00 45 33 c9 45 33 c0 33 d2 48 8d 4c 24 48 ff 15 ?? ?? ?? ?? 48 8b d0 48 8d 4c 24 38 ff 15 ?? ?? ?? ?? 90 48 8b d0 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? 90 48 8d 4c 24 38 ff 15 ?? ?? ?? ?? c7 44 24 20 ff 00 00 00 ba ff 00 00 00 44 8b ca 44 8b c2','help guide fill')
+o=at(UH,84); assert o[76]==0xba and o[77]==0xff
+def grey(v): b=bytearray(o); b[77]=v; return bytes(b)
+G+=1; add(o,grey(SURF_D[0]),grey(SURF_A[0]),G)
+# Remote terminal window: TerminalMainWindow::paintEvent fills the window with QColor(255,255,255,255) under its
+# (already dark) gradient, and its content page sets QPalette::Window to the same white. Both -> kFillWindowPanel.
+PAN_D=next(c for n,o,c in M_ if n=='kFillWindowPanel'); PAN_A=next(c for n,o,c in A_ if n=='kFillWindowPanel')
+assert PAN_D[0]==PAN_D[1]==PAN_D[2] and PAN_A[0]==PAN_A[1]==PAN_A[2]
+WHITE='c7 44 24 20 ff 00 00 00 ba ff 00 00 00 44 8b ca 44 8b c2 '
+TW=find1(WHITE+'48 8d 4c 24 68 ff 15 ?? ?? ?? ?? 48 8b d8 48 8d 54 24 48 48 8b cf ff 15 ?? ?? ?? ?? 4c 8b c3 48 8b d0 48 8d 4c 24 30 ff 15','terminal window fill')
+TP=find1(WHITE+'48 8d 4c 24 40 ff 15 ?? ?? ?? ?? 4c 8b c0 ba 0a 00 00 00 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? b2 01','terminal page palette')
+for site,ln in ((TW,30),(TP,40)):
+    o=at(site,ln); assert o[8]==0xba and o[9]==0xff
+    def g2(v,o=o): b=bytearray(o); b[9]=v; return bytes(b)
+    G+=1; add(o,g2(PAN_D[0]),g2(PAN_A[0]),G)
+# Dialog scrims new in 2.0 (port-forwarding PortMappingOverlayFrame::paintEvent and the remote terminal's
+# terminalDialogOverlay stylesheet) use the border token kBorderBlackAlpha77, which is white 30% on dark: the
+# window brightens behind a dialog. Use kFillBlackAlpha77, the dark themes' scrim (black 50%), at those two sites.
+SC1=find1('33 d2 48 8d 4c 24 20 ff 15 ?? ?? ?? ?? ba 5a 00 00 00 48 8d 4c 24 30 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00 48 8d 4c 24 28 ff 15','port mapping scrim')
+SC2=find1('b2 20 48 8d 4c 24 38 ff 15 ?? ?? ?? ?? 0f b7 18 ba 5a 00 00 00 48 8d 4c 24 58 e8 ?? ?? ?? ?? 48 8b d0 48 8d 4c 24 40 e8','terminal scrim')
+for site,ln,i in ((SC1,28,14),(SC2,36,17)):
+    o=at(site,ln); assert o[i-1]==0xba and o[i]==N.index('kBorderBlackAlpha77')
+    G+=1; t=tok(o,i,'kFillBlackAlpha77'); add(o,t,t,G)
+# Badges drawn over the device's desktop picture (IdleUpgradingButton, RemoteBootLoadingButton and its sibling):
+# a kBorderBlackAlpha77 pill with white text/border. The picture is the same in every theme, so keep the light
+# look: pill kShadowBlackAlpha77 (black 30% in all themes), text/border kTextInversePrimary (white) instead of
+# kBorderWhite (grey on dark).
+BADGES=[('ba 5a 00 00 00 48 8d 4d 2f e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00 48 8d 4d f7 ff 15 ?? ?? ?? ?? 90 48 8d 55 f7 48 8d 4d e7 ff 15 ?? ?? ?? ?? 90 48 8d 4d f7 ff 15 ?? ?? ?? ?? 44 89 74 24 20 f2 0f 10 15 ?? ?? ?? ?? 0f 28 da 48 8d 55 1f 48 8d 4d e7 ff 15 ?? ?? ?? ?? ba 02 00 00 00','idle upgrading badge'),
+        ('ba 5a 00 00 00 48 8d 4c 24 70 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00 48 8d 4c 24 40 ff 15 ?? ?? ?? ?? 90 48 8d 54 24 40 48 8b ce ff 15 ?? ?? ?? ?? 90 48 8d 4c 24 40 ff 15 ?? ?? ?? ?? 33 db 89 5c 24 20 f2 0f 10 15 ?? ?? ?? ?? 0f 28 da 48 8d 54 24 50 48 8b ce ff 15 ?? ?? ?? ?? ba a2 00 00 00','remote boot badge 1'),
+        ('ba 5a 00 00 00 48 8d 4d 27 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00 48 8d 4d df ff 15 ?? ?? ?? ?? 90 48 8d 55 df 48 8b ce ff 15 ?? ?? ?? ?? 90 48 8d 4d df ff 15 ?? ?? ?? ?? 33 db 89 5c 24 20 f2 0f 10 15 ?? ?? ?? ?? 0f 28 da 48 8d 55 07 48 8b ce ff 15 ?? ?? ?? ?? ba a2 00 00 00','remote boot badge 2')]
+for pat,what in BADGES:
+    site=find1(pat,what); ln=len(pat.split()); o=at(site,ln)
+    assert o[1]==N.index('kBorderBlackAlpha77') and o[ln-5]==0xba
+    b=bytearray(tok(o,1,'kShadowBlackAlpha77'))
+    if b[ln-4]==N.index('kBorderWhite'): b[ln-4]=N.index('kTextInversePrimary')
+    G+=1; add(o,bytes(b),bytes(b),G)
 for o,n,a,g in P: assert d.count(o)==1,o.hex()
 assert max(len(o) for o,n,a,g in P)<=255
 print('code patches',len(P),'groups',G)

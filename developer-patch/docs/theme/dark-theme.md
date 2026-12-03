@@ -17,7 +17,7 @@ shipped with future versions.
 | Path | What it is |
 |---|---|
 | `src/client_ui/uikit/theme/theme_palettes.h` | Light, Dark (MuMuPlayer style) and AMOLED colours for all 256 `ThemeColorToken`s, in enum order. Generated. |
-| `src/client_ui/uikit/theme/dark_color_maps.h` | The light colours that are written straight into stylesheets (57) and SVG artwork (220), with Dark and AMOLED replacements. Generated. |
+| `src/client_ui/uikit/theme/dark_color_maps.h` | The light colours that are written straight into stylesheets (62) and SVG artwork (220), with Dark and AMOLED replacements. Generated. |
 | `src/client_ui/uikit/theme/theme_manager.h/.cpp` | Owns the active mode, resolves `@ThemeColor(kToken)`, re-styles every open window on a switch, saves the choice (`QSettings: appearance/theme`). |
 | `src/client_ui/uikit/theme/themed_svg.h/.cpp` | Loads SVG icons/backgrounds recoloured for the active mode (black glyphs to white, light boxes to dark, blue to cyan). Also used for `url(:/...svg)` in stylesheets. |
 | `src/client_ui/uikit/theme/themed_asset.h/.cpp` | `themedAsset(path)`: the dark / AMOLED version of a picture when the active mode has one. |

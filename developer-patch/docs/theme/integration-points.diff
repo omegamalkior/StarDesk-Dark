@@ -8,7 +8,8 @@
 #
 # StarDesk 2.0.0.268: the token lookup (now a table of 256 values; 2.0 appended kFillGray250) and the
 # functions behind the TabItem, ToggleSwitch, NrdToastWidget, icon-button, NrdWindowEffect and
-# VideoContentTitle hunks were found again in the 2.0 binary. The other notes are from 1.6.0.166.
+# VideoContentTitle hunks were found again in the 2.0 binary. The hunks at the end of this file ("new in 2.0")
+# were found in 2.0.0.268. The other notes are from 1.6.0.166.
 
 diff --git a/src/client_ui/CMakeLists.txt b/src/client_ui/CMakeLists.txt   [inferred]
 @@ client_ui target sources @@
@@ -182,3 +183,45 @@ diff --git a/src/client_ui/shell/features/account/... DelAccount (Delete Account
 -body { font-family: "Segoe UI"; font-size: 14px; color: #0c0c0c; margin: 0; padding: 0; }
 +body { font-family: "Segoe UI"; font-size: 14px; color: %TEXT%; margin: 0; padding: 0; }
 +    // fill %TEXT% from kTextBlackAlpha230 (#0c0c0c on light, near-white on dark) before setHtml()
+
+# ---- new in 2.0 (found in the 2.0.0.268 binary; each one is also a code patch in the mod) ----
+
+diff --git a/src/client_ui/shell/features/all_device/user_help_guide.cpp b/src/client_ui/shell/features/all_device/user_help_guide.cpp   [file inferred; function verified]
+@@ void UserHelpGuide::paintEvent(QPaintEvent *) @@
++    // [verified] the "Add devices" panel on All Devices fills its rounded rect with QColor(255, 255, 255, 255);
++    // its labels use tokens, so on dark the heading and close button were white on white.
+-    painter.setBrush(QBrush(QColor(255, 255, 255, 255), Qt::SolidPattern));
++    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillSolidWhite), Qt::SolidPattern));
+
+diff --git a/src/client_ui/shell/features/terminal/terminal_main_window.cpp b/src/client_ui/shell/features/terminal/terminal_main_window.cpp   [file inferred; function verified]
+@@ void TerminalMainWindow::paintEvent(QPaintEvent *) - before ":/terminal/background.svg" is rendered @@
+-    painter.fillRect(rect(), QColor(255, 255, 255, 255));
++    painter.fillRect(rect(), themeColor(ThemeColorToken::kFillWindowPanel));
+@@ the content page set up while the window is built (sets QPalette::Window and autoFillBackground) @@   [inferred]
+-    pal.setColor(QPalette::Window, QColor(255, 255, 255, 255));
++    pal.setColor(QPalette::Window, themeColor(ThemeColorToken::kFillWindowPanel));
+@@ terminalDialogOverlay: "QWidget#terminalDialogOverlay{background:%1;}" @@   [verified]
++    // %1 came from kBorderBlackAlpha77, a border token (white 30% on dark), so the window brightened behind
++    // a dialog. A scrim is a fill:
+-    .arg(themeColor(ThemeColorToken::kBorderBlackAlpha77)...)
++    .arg(themeColor(ThemeColorToken::kFillBlackAlpha77)...)
+
+diff --git a/src/client_ui/shell/features/terminal/terminal_password_dialog.cpp b/src/client_ui/shell/features/terminal/terminal_password_dialog.cpp   [file inferred; function verified]
+@@ void TerminalPasswordDialog::paintEvent(QPaintEvent *) @@
+-    painter.fillPath(footer, QBrush(QColor(QStringLiteral("#F8FBFD"))));
++    painter.fillPath(footer, QBrush(themeColor(ThemeColorToken::kFillGray240)));
+
+diff --git a/src/client_ui/shell/features/port_mapping/port_mapping_overlay_frame.cpp b/src/client_ui/shell/features/port_mapping/port_mapping_overlay_frame.cpp   [file inferred; function verified]
+@@ void PortMappingOverlayFrame::paintEvent(QPaintEvent *) - the scrim behind Add / Disable dialogs @@
+-    painter.setBrush(themeColor(ThemeColorToken::kBorderBlackAlpha77));
++    painter.setBrush(themeColor(ThemeColorToken::kFillBlackAlpha77));
+
+diff --git a/src/client_ui/shell/features/device_data/idle_upgrading_button.cpp   [file inferred; function verified]
+diff --git a/src/client_ui/shell/features/device_data/remote_boot_button.cpp      [file inferred; function verified]
+@@ IdleUpgradingButton::paintEvent, RemoteBootLoadingButton::paintEvent (and the helper next to it) @@
++    // [verified] badges drawn on top of the device's desktop picture. The picture does not change with the
++    // theme, so the badge should not either: a black 30% pill with white text and border.
+-    painter.setBrush(themeColor(ThemeColorToken::kBorderBlackAlpha77));
++    painter.setBrush(themeColor(ThemeColorToken::kShadowBlackAlpha77));
+-    painter.setPen(themeColor(ThemeColorToken::kBorderWhite));
++    painter.setPen(themeColor(ThemeColorToken::kTextInversePrimary));

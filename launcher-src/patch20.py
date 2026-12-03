@@ -66,6 +66,23 @@ S('background-color:#f8fbfd;border-bottom-left-radius:7px;border-bottom-right-ra
   lambda t: 'background-color:%s;border-bottom-left-radius:7px;border-bottom-right-radius:7px;' % CARD(t))
 S(" <a href='account_center' style='color:#3a7bfc;text-decoration:none;'>",
   lambda t: " <a href='account_center' style='color:%s;text-decoration:none;'>" % hx(tok('kTextBrand', t)))
+# My Account window: the benefits panel and the info card are tinted panels like MemberStateCard; benefit cards of
+# an active plan are white in the light theme, so on dark they are the window surface (one step lighter than the panel)
+S('QWidget#MemberBenefitsGrid{background-color:#f8fbfd;border:1px solid rgba(0,0,0,0.1);border-radius:8px;}',
+  lambda t: 'QWidget#MemberBenefitsGrid{background-color:%s;border:1px solid %s;border-radius:8px;}' % (CARD(t), white(0.1)))
+S('QWidget#MemberInfoCard{background-color:#f8fbfd;border:1px solid rgba(0,0,0,0.1);border-radius:8px;}',
+  lambda t: 'QWidget#MemberInfoCard{background-color:%s;border:1px solid %s;border-radius:8px;}' % (CARD(t), white(0.1)))
+S('QWidget#MemberBenefitCard{background-color:white;border:1px solid rgba(0,0,0,0.1);border-radius:8px;}',
+  lambda t: 'QWidget#MemberBenefitCard{background-color:%s;border:1px solid %s;border-radius:8px;}' % (short(tok('kFillSolidWhite', t)), white(0.1)))
+# remote terminal password dialog: TerminalPasswordDialog::paintEvent fills its footer with QColor("#F8FBFD"),
+# a bare UTF-16 literal (the trailing NUL keeps the pattern on the standalone string)
+o16 = '#F8FBFD'.encode('utf-16-le')
+add(o16 + b'\x00\x00', CARD(0).encode('utf-16-le') + b'\x00\x00', CARD(1).encode('utf-16-le') + b'\x00\x00')
+# link-style buttons and links in the membership / cancel-guide text: theme link colour
+S('QPushButton{background:transparent;border:none;color:#3a7bfc;font-size:14px;text-align:left;padding:0;}',
+  lambda t: 'QPushButton{background:transparent;border:none;color:%s;font-size:14px;text-align:left;padding:0;}' % hx(tok('kTextBrand', t)))
+S("' style='color:#3a7bfc;text-decoration:none;'>",
+  lambda t: "' style='color:%s;text-decoration:none;'>" % hx(tok('kTextBrand', t)))
 # blue button: theme accent; dark text on the bright Dark-theme cyan, white text on AMOLED's deeper blue
 def lumi(c): return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255
 S('QPushButton{background-color:#3a7bfc;color:white;border:1px solid rgba(255,255,255,0.08);border-radius:4px;font-size:14px;}'

@@ -65,7 +65,9 @@ def add_to(m, name, items):
 P20 = [tuple(bytes.fromhex(x) for x in t) for t in json.load(open('patch20.json'))]
 is_svg = lambda o: o.startswith((b'fill=', b'stroke=', b'stop-color='))
 svg = [(text(o), text(n).rstrip(), text(a).rstrip()) for o, n, a in P20 if is_svg(o)]
-css = [(text(o), text(n).rstrip(), text(a).rstrip()) for o, n, a in P20 if not is_svg(o)]
+# bare colour literals (QColor("#F8FBFD") in paint code) are not stylesheets: integration-points.diff covers them
+is_bare = lambda o: o.endswith(b'\x00\x00')
+css = [(text(o), text(n).rstrip(), text(a).rstrip()) for o, n, a in P20 if not is_svg(o) and not is_bare(o)]
 for o, n in json.load(open('strpatch_mumu.json'))['extra']:   # AMOLED keeps StarDesk's own blue
     o, n = bytes.fromhex(o), bytes.fromhex(n)
     if is_svg(o): svg.append((text(o), text(n), text(o)))

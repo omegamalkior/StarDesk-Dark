@@ -32,6 +32,8 @@ What gets darkened
   * the Get Started sign-in screen: dark buttons with light text
   * the floating control ball, popup arrows, lock-screen box, remote-boot button, guest avatar and
     trial popup are dark; the Delete Account agreement text is light
+  * the StarDesk 2.0 screens: My Account (plan and membership benefits), the Add devices panel,
+    the remote terminal and port forwarding windows; their dialogs dim the window behind them
   * no white flash when StarDesk's windows open (they start dark)
   * things that should keep their look do: remote-screen cursors and the yellow warning signs
   * Contact us icons are downloaded at full size (the server's shrunk copy of Reddit's icon showed blank)

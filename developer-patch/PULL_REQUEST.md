@@ -1,6 +1,6 @@
 # Add Dark and AMOLED themes with a toggle that can switch between them
 
-**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,262 lines
+**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,310 lines
 
 ## Summary
 
@@ -23,7 +23,7 @@ StarDesk is light-only. Many people use Windows in dark mode, and a bright remot
 | File | What it does |
 |---|---|
 | `src/client_ui/uikit/theme/theme_palettes.h` | Light / Dark / AMOLED values for all 256 tokens, in enum order, plus each token's accent role. Generated. |
-| `src/client_ui/uikit/theme/dark_color_maps.h` | Light colours written straight into stylesheets (57) and SVGs (220), with their dark replacements. Generated; a stop-gap until they become tokens. |
+| `src/client_ui/uikit/theme/dark_color_maps.h` | Light colours written straight into stylesheets (62) and SVGs (220), with their dark replacements. Generated; a stop-gap until they become tokens. |
 | `src/client_ui/uikit/theme/theme_manager.h/.cpp` | The active mode. Resolves `@ThemeColor(...)`, re-styles every open window on a switch, follows Windows' mode and accent, sets the dark `QPalette`, and gives every window a dark native frame. |
 | `src/client_ui/uikit/theme/themed_svg.h/.cpp` | SVG icons and control backgrounds recoloured for the active mode, cached per mode. |
 | `src/client_ui/uikit/theme/themed_asset.h/.cpp` | `themedAsset(path)`: the dark / AMOLED version of a PNG or ICO when there is one. |
@@ -61,8 +61,13 @@ The last commit brings the branch up to date with the 2.0 client:
 
 - **New token `kFillGray250`** (#FAFAFA), which 2.0 appends to `ThemeColorToken`. Dark `#343434`, AMOLED black.
 - **2.0 icon greys.** 2.0 draws spinners, close, help and chevron glyphs and the port-mapping icons in `#606266` (plus `#646464` / `#626263`); they get the same light grey as the other icons. Disabled glyphs (`#8A8D91`, `#A7A7A7`) are dimmer.
-- **Membership screens.** `MemberStateCard`, `MemberBenefitCard`, `CancelGuidePanel` and their buttons have fixed light stylesheets. They get dark cards, a light call-to-action button with dark text, and the accent blue button. These 11 stylesheets are in `dark_color_maps.h` until they use tokens.
-- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. All 14 of the mod's code patches apply there and were checked on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
+- **Membership screens.** `MemberStateCard`, `MemberBenefitCard`, `MemberBenefitsGrid`, `MemberInfoCard`, `CancelGuidePanel` and their buttons and links have fixed light stylesheets. They get dark cards, a light call-to-action button with dark text, the accent blue button and the theme link colour. These 16 stylesheets are in `dark_color_maps.h` until they use tokens.
+- **2.0 surfaces painted in code** (hunks at the end of `integration-points.diff`):
+  - `UserHelpGuide`, the *Add devices* panel on All Devices, filled itself white, so its heading was white on white.
+  - The remote terminal window (`TerminalMainWindow` and its content page) and `TerminalPasswordDialog` painted fixed white and `#F8FBFD`.
+  - The dialog scrims of port forwarding (`PortMappingOverlayFrame`) and the terminal used the border token `kBorderBlackAlpha77`, which is white on dark, so the window brightened behind a dialog. They now use the `kFillBlackAlpha77` scrim.
+  - Badges drawn over the device's desktop picture (`IdleUpgradingButton`, `RemoteBootLoadingButton`) keep their light-theme look: a black pill with white text.
+- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. With the 2.0 surfaces above, the mod has 22 code patches in 18 groups; all of them apply to 2.0.0.268 and were checked on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
 
 ## Problems this fixes that a plain palette swap would not
 
@@ -107,7 +112,8 @@ The dark palettes are role-based rather than inverted. Values follow Microsoft's
    - *Get Started* sign-in (dark buttons, white text).
    - File transfer, toasts and tooltips.
    - A remote session: tab bar, selected and hovered tabs, connecting window, in-session menu.
-   - The membership screens (account centre: plan card, benefits, cancel guide) and the 2.0 spinner, close and help icons.
+   - The membership screens (My Account: plan card, benefits panel, cancel guide) and the 2.0 spinner, close and help icons.
+   - All Devices > *Add devices*, the remote terminal window and its dialogs, port forwarding and its *Add Forwarding Rule* dialog.
 3. *Match Windows*: flip Windows' app mode while StarDesk is open.
 4. *Use my Windows accent colour*: change the accent in Windows Settings.
 5. Light mode: no visual change from `main`.
