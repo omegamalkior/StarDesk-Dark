@@ -216,6 +216,14 @@ diff --git a/src/client_ui/shell/features/port_mapping/port_mapping_overlay_fram
 -    painter.setBrush(themeColor(ThemeColorToken::kBorderBlackAlpha77));
 +    painter.setBrush(themeColor(ThemeColorToken::kFillBlackAlpha77));
 
+diff --git a/src/client_ui/uikit/widgets/toast_widget.cpp b/src/client_ui/uikit/widgets/toast_widget.cpp   [file inferred; function verified]
+@@ ui_kit::ToastWidget - the function that builds the background pixmap (nine slices of message_box_bk@2x.png) @@
++    // [verified] the frame is the picture and the centre is a plain fill. In the light theme both are
++    // near-white. With the dark picture (the dialog surface) the centre showed as a lighter block behind
++    // the text of every main-window toast. Fill it with the token that has the picture's surface colour.
+-    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillSolidWhite), Qt::SolidPattern));
++    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillAlmostWhiteAlpha250), Qt::SolidPattern));
+
 diff --git a/src/client_ui/shell/features/device_data/idle_upgrading_button.cpp   [file inferred; function verified]
 diff --git a/src/client_ui/shell/features/device_data/remote_boot_button.cpp      [file inferred; function verified]
 @@ IdleUpgradingButton::paintEvent, RemoteBootLoadingButton::paintEvent (and the helper next to it) @@

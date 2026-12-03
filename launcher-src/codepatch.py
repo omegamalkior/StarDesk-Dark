@@ -183,6 +183,13 @@ for pat,what in BADGES:
     b=bytearray(tok(o,1,'kShadowBlackAlpha77'))
     if b[ln-4]==N.index('kBorderWhite'): b[ln-4]=N.index('kTextInversePrimary')
     G+=1; add(o,bytes(b),bytes(b),G)
+# ui_kit::ToastWidget (main-window toasts, e.g. "You're already on the latest version"): the frame is the
+# nine-sliced picture message_box_bk@2x.png and the centre is filled with kFillSolidWhite. In the light theme
+# both are near-white; on dark the picture is the dialog surface and the centre was a lighter block. Fill the
+# centre with kFillAlmostWhiteAlpha250, which has the picture's surface colour in both dark themes.
+TW=find1('33 d2 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? ba 22 00 00 00 48 8d 8d b0 00 00 00 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00','toast widget centre')
+o=at(TW,39); assert o[13]==0xba and o[14]==N.index('kFillSolidWhite')
+G+=1; t=tok(o,14,'kFillAlmostWhiteAlpha250'); add(o,t,t,G)
 for o,n,a,g in P: assert d.count(o)==1,o.hex()
 assert max(len(o) for o,n,a,g in P)<=255
 print('code patches',len(P),'groups',G)
