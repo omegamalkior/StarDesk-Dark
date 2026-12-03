@@ -9,6 +9,18 @@ Text colours are tuned to meet WCAG AA contrast (4.5:1).
 
 This is a fan-made mod. It is not made, endorsed or supported by StarDesk or NetEase. This however is being forwarded to them for hopeful consideration or inspiration.
 
+## Screenshots
+
+StarDesk 2.0.0.268 with the mod. Device names and the account are blurred.
+
+| Dark | AMOLED |
+| --- | --- |
+| ![Main window, Dark](screenshots/dark-main.png) | ![Main window, AMOLED](screenshots/amoled-main.png) |
+
+| All Devices | Settings | More tools |
+| --- | --- | --- |
+| ![All Devices, Dark](screenshots/dark-all-devices.png) | ![Settings, Dark](screenshots/dark-settings.png) | ![More tools, Dark](screenshots/dark-more-tools.png) |
+
 ## Two downloads
 
 Both are in the same release on the [Releases](../../releases) page. The latest release is for StarDesk 2.0.0; if you are still on
