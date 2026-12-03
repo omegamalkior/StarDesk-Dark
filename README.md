@@ -1,7 +1,7 @@
 # StarDesk Dark
 
 An unofficial dark theme for the StarDesk remote desktop client on Windows
-(built and tested against **StarDesk 2.0.0.268**; the 1.0 release was for 1.6.0.166).
+(built and tested against **StarDesk 2.0.0.268**; an earlier release was for 1.6.0.166).
 
 Themes: **Dark** (grey, in the style of MuMuPlayer's dark mode), **AMOLED** (pure black),
 **Windows accent colour**, and **Match Windows** (follows the Windows light/dark setting).
@@ -12,7 +12,7 @@ This is a fan-made mod. It is not made, endorsed or supported by StarDesk or Net
 ## Two downloads
 
 Both are in the same release on the [Releases](../../releases) page. The latest release is for StarDesk 2.0.0; if you are still on
-StarDesk 1.6.0, use release **v1.0**.
+StarDesk 1.6.0, use the older release tagged `v1.0`.
 
 | Download | Who it is for | What it is |
 | --- | --- | --- |

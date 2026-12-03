@@ -1,6 +1,7 @@
 # Run by hand (Actions tab > Publish release > Run workflow).
 # Publishes the release named in TAG from the zips kept on the "release-files" branch. If the release already
-# exists, only its zips and notes are refreshed. Older releases (v1.0 for StarDesk 1.6.0) are left alone.
+# exists, only its zips and notes are refreshed. Releases are named after the StarDesk build they are for; the mod has no version number of its own.
+# Older releases (tag v1.0, for StarDesk 1.6.0) are left alone.
 name: Publish release
 on: workflow_dispatch
 permissions:
@@ -10,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2.0.3
-      TITLE: StarDesk Dark 2.0.3
+      TAG: stardesk-2.0.0.268
+      TITLE: StarDesk Dark for StarDesk 2.0.0.268
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
