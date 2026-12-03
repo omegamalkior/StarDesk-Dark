@@ -1,5 +1,6 @@
-# Run by hand (Actions tab > Publish releases > Run workflow).
-# Creates (or refreshes) the v1.0 release at the newest code from the zips kept on the "release-files" branch.
+# Run by hand (Actions tab > Publish release > Run workflow).
+# Publishes the release named in TAG from the zips kept on the "release-files" branch. If the release already
+# exists, only its zips and notes are refreshed. Older releases (v1.0 for StarDesk 1.6.0) are left alone.
 name: Publish release
 on: workflow_dispatch
 permissions:
@@ -9,14 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      TAG: v2.0.2
+      TITLE: StarDesk Dark 2.0.2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           ref: release-files
           path: files
-      - name: StarDesk Dark 1.0 release
+      - name: Publish
         run: |
-          gh release delete v1.0 --cleanup-tag --yes >/dev/null 2>&1 || true
-          sleep 5
-          gh release create v1.0 files/StarDesk-Dark-Easy-Patch.zip files/StarDesk-Dark-Developer-Patch.zip --target main --latest --title "StarDesk Dark 1.0" --notes-file .github/release-notes/v1.0.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" files/StarDesk-Dark-Easy-Patch.zip files/StarDesk-Dark-Developer-Patch.zip --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file ".github/release-notes/$TAG.md" --latest
+          else
+            gh release create "$TAG" files/StarDesk-Dark-Easy-Patch.zip files/StarDesk-Dark-Developer-Patch.zip --target main --latest --title "$TITLE" --notes-file ".github/release-notes/$TAG.md"
+          fi
