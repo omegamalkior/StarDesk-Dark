@@ -45,7 +45,7 @@ Windows SmartScreen may warn about the installer because it is not code-signed.
 
 ### Building the launcher
 
-Needs `clang`, `lld-link`, `llvm-dlltool` and Python 3 (any OS), plus a copy of StarDesk 2.0.0.268:
+Needs `clang`, `lld-link`, `llvm-dlltool`, `llvm-rc` and Python 3 (any OS), plus a copy of StarDesk 2.0.0.268:
 
 ```sh
 cd launcher-src
