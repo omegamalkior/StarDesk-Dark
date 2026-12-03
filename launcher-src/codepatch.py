@@ -198,6 +198,17 @@ for pat,i,ln,old,what in (('33 d2 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? ba a0 00 00 0
                           ('33 d2 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? ba 9b 00 00 00 48 8d 8d b0 00 00 00 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00',14,39,'kBorderGray243','virtual display message box centre')):
     o=at(find1(pat,what),ln); assert o[i-1]==0xba and o[i]==N.index(old)
     G+=1; t=tok(o,i,'kFillAlmostWhiteAlpha250'); add(o,t,t,G)
+# The home-page ad banner (new_ui::BannerPageWidget::paintEvent) draws a picture from the server and then a
+# shade over it for the white caption: QColor(0x66,0x66,0x66,0) at 0 and 0.3, QColor(0,0,0,0x80) at 0.7 and 1.
+# The picture is light, so on dark it is the brightest thing in the window. The picture can't be themed, but
+# the shade can: make all four stops black and stronger (still lighter at the top, so it stays a gradient).
+BN=find1('44 89 6c 24 20 ba 66 00 00 00 44 8b ca 44 8b c2 48 8d 4d e8 ff 15 ?? ?? ?? ?? 4c 8b c0 0f 57 c9 48 8d 4d 10 ff 15 ?? ?? ?? ?? 44 89 6c 24 20 ba 66 00 00 00','ad banner shade')
+o=at(BN,0x90); TOP=bytes.fromhex('44896c2420ba66000000448bca448bc2'); BOT=bytes.fromhex('c744242080000000')
+assert o[0:16]==TOP and o[0x2a:0x3a]==TOP and o[0x59:0x61]==BOT and o[0x88:0x90]==BOT
+def shade(top,bot):
+    b=bytearray(o); t=bytes.fromhex('c7442420%02x0000004533c94533c033d2'%top)   # alpha; xor r9d,r9d; xor r8d,r8d; xor edx,edx
+    b[0:16]=t; b[0x2a:0x3a]=t; b[0x5d]=bot; b[0x8c]=bot; return bytes(b)
+G+=1; add(o,shade(0xa6,0xcc),shade(0xcc,0xe6),G)
 for o,n,a,g in P: assert d.count(o)==1,o.hex()
 assert max(len(o) for o,n,a,g in P)<=255
 print('code patches',len(P),'groups',G)

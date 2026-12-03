@@ -21,6 +21,7 @@ The same Light / Dark / AMOLED theme as C++/Qt source, laid out as a pull reques
 - The screens that are new in 2.0 are dark: My Account (plan and membership cards), the Add devices panel, the remote terminal and its dialogs, and port forwarding.
 - The window now dims behind terminal and port-forwarding dialogs instead of brightening.
 - Toasts, the File Transfer path dropdown and the secondary-screen message box no longer show a lighter block inside their frame.
+- The "Introducing StarDesk PRO" banner on the home page is dimmed in the dark themes.
 
 ### Source code
 **Source code (zip)** below is the whole repository: the launcher source, the installer scripts and the developer source.

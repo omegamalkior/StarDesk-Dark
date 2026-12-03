@@ -240,3 +240,21 @@ diff --git a/src/client_ui/shell/features/device_data/remote_boot_button.cpp    
 +    painter.setBrush(themeColor(ThemeColorToken::kShadowBlackAlpha77));
 -    painter.setPen(themeColor(ThemeColorToken::kBorderWhite));
 +    painter.setPen(themeColor(ThemeColorToken::kTextInversePrimary));
+
+diff --git a/src/client_ui/shell/features/ad_banner/ad_banner_widget.cpp b/src/client_ui/shell/features/ad_banner/ad_banner_widget.cpp   [verified]
+@@ void BannerPageWidget::paintEvent(QPaintEvent *) - the shade drawn over the home-page banner picture @@
++    // [verified] the picture comes from the server and is light. The shade (grey 0% at 0 and 0.3, black 50%
++    // at 0.7 and 1) only darkens the caption area, so on dark the banner was the brightest thing in the
++    // window. In the dark modes shade the whole picture; the top stays lighter, so it is still a gradient.
++    const auto mode = client::theme::ThemeManager::instance().effectiveMode();
++    const int top = mode == ThemeMode::Amoled ? 204 : mode == ThemeMode::Dark ? 166 : 0;
++    const int bottom = mode == ThemeMode::Amoled ? 230 : mode == ThemeMode::Dark ? 204 : 128;
++    const QColor topColor = top ? QColor(0, 0, 0, top) : QColor(0x66, 0x66, 0x66, 0);
+-    gradient.setColorAt(0.0, QColor(0x66, 0x66, 0x66, 0));
+-    gradient.setColorAt(0.3, QColor(0x66, 0x66, 0x66, 0));
+-    gradient.setColorAt(0.7, QColor(0, 0, 0, 0x80));
+-    gradient.setColorAt(1.0, QColor(0, 0, 0, 0x80));
++    gradient.setColorAt(0.0, topColor);
++    gradient.setColorAt(0.3, topColor);
++    gradient.setColorAt(0.7, QColor(0, 0, 0, bottom));
++    gradient.setColorAt(1.0, QColor(0, 0, 0, bottom));

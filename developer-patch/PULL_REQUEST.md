@@ -1,6 +1,6 @@
 # Add Dark and AMOLED themes with a toggle that can switch between them
 
-**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,325 lines
+**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,343 lines
 
 ## Summary
 
@@ -68,7 +68,8 @@ The last commit brings the branch up to date with the 2.0 client:
   - The dialog scrims of port forwarding (`PortMappingOverlayFrame`) and the terminal used the border token `kBorderBlackAlpha77`, which is white on dark, so the window brightened behind a dialog. They now use the `kFillBlackAlpha77` scrim.
   - Badges drawn over the device's desktop picture (`IdleUpgradingButton`, `RemoteBootLoadingButton`) keep their light-theme look: a black pill with white text.
   - Main-window toasts (`ui_kit::ToastWidget`) draw a picture frame and fill the centre with `kFillSolidWhite`; on dark the centre showed as a lighter block behind the text. The centre now uses the picture's surface colour. The File Transfer path dropdown and the secondary-screen message box are built the same way and get the same fix.
-- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. With the 2.0 surfaces above, the mod has 25 code patches in 21 groups; all of them apply to 2.0.0.268 and are in place on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
+  - The home-page banner (`BannerPageWidget`) shows a light picture from the server under a shade that only darkens its caption; on dark it was the brightest thing in the window. In the dark modes the shade covers the whole picture.
+- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. With the 2.0 surfaces above, the mod has 26 code patches in 22 groups; all of them apply to 2.0.0.268 and are in place on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
 
 ## Problems this fixes that a plain palette swap would not
 
