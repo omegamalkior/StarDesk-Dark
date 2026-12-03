@@ -1,6 +1,6 @@
 # Add Dark and AMOLED themes with a toggle that can switch between them
 
-**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,318 lines
+**`feature/dark-theme` → `main`** · 15 commits · 157 files changed · +3,325 lines
 
 ## Summary
 
@@ -67,8 +67,8 @@ The last commit brings the branch up to date with the 2.0 client:
   - The remote terminal window (`TerminalMainWindow` and its content page) and `TerminalPasswordDialog` painted fixed white and `#F8FBFD`.
   - The dialog scrims of port forwarding (`PortMappingOverlayFrame`) and the terminal used the border token `kBorderBlackAlpha77`, which is white on dark, so the window brightened behind a dialog. They now use the `kFillBlackAlpha77` scrim.
   - Badges drawn over the device's desktop picture (`IdleUpgradingButton`, `RemoteBootLoadingButton`) keep their light-theme look: a black pill with white text.
-  - Main-window toasts (`ui_kit::ToastWidget`) draw a picture frame and fill the centre with `kFillSolidWhite`; on dark the centre showed as a lighter block behind the text. The centre now uses the picture's surface colour.
-- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. With the 2.0 surfaces above, the mod has 23 code patches in 19 groups; all of them apply to 2.0.0.268 and were checked on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
+  - Main-window toasts (`ui_kit::ToastWidget`) draw a picture frame and fill the centre with `kFillSolidWhite`; on dark the centre showed as a lighter block behind the text. The centre now uses the picture's surface colour. The File Transfer path dropdown and the secondary-screen message box are built the same way and get the same fix.
+- **Hook-in points.** The hunks the mod itself depends on were found again in the 2.0.0.268 binary: the token lookup, `TabItem`, the `ToggleSwitch` knob, `NrdToastWidget`, the icon+text and round icon buttons, `NrdWindowEffect` (Mica) and `VideoContentTitle`. With the 2.0 surfaces above, the mod has 25 code patches in 21 groups; all of them apply to 2.0.0.268 and are in place on a running client. The other `[verified]` notes describe what was seen in 1.6.0.166.
 
 ## Problems this fixes that a plain palette swap would not
 

@@ -56,7 +56,7 @@ sh build.sh                             # writes StarDeskDark.exe (PYTHON=py sh 
 
 `build.sh` rebuilds from the patch data (`*.json`) in the folder. Patterns that the StarDesk copy doesn't
 contain are dropped at build time, so the 1.6 data can stay in place. `patch20.py` adds the colours that
-are new in 2.0 (icon greys and the membership screens), and `codepatch.py` finds the 23 small code patches in
+are new in 2.0 (icon greys and the membership screens), and `codepatch.py` finds the 25 small code patches in
 the 2.0 binary (`codepatch_1.6.py` is the 1.6 version). The other Python scripts are the one-off generators
 that produced the data from StarDesk 1.6.0; they are kept for reference and some expect intermediate files
 that are not in the repository. `harness.c` and `verify.py` check the

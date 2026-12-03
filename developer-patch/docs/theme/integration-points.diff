@@ -223,6 +223,13 @@ diff --git a/src/client_ui/uikit/widgets/toast_widget.cpp b/src/client_ui/uikit/
 +    // the text of every main-window toast. Fill it with the token that has the picture's surface colour.
 -    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillSolidWhite), Qt::SolidPattern));
 +    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillAlmostWhiteAlpha250), Qt::SolidPattern));
+# The same construction, with the same fix, in two more places:   [functions verified; not seen running]
+@@ the File Transfer window's path dropdown: file_transfer_combo_view(@2x).png, centre kBorderAlmostWhiteAlpha250 @@
+-    painter.setBrush(QBrush(themeColor(ThemeColorToken::kBorderAlmostWhiteAlpha250), Qt::SolidPattern));
++    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillAlmostWhiteAlpha250), Qt::SolidPattern));
+@@ the secondary-screen message box: virtual_display_messagebox_bk(@2x).png, centre kBorderGray243 @@
+-    painter.setBrush(QBrush(themeColor(ThemeColorToken::kBorderGray243), Qt::SolidPattern));
++    painter.setBrush(QBrush(themeColor(ThemeColorToken::kFillAlmostWhiteAlpha250), Qt::SolidPattern));
 
 diff --git a/src/client_ui/shell/features/device_data/idle_upgrading_button.cpp   [file inferred; function verified]
 diff --git a/src/client_ui/shell/features/device_data/remote_boot_button.cpp      [file inferred; function verified]

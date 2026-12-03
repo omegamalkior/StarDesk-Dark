@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: v2.0.2
-      TITLE: StarDesk Dark 2.0.2
+      TAG: v2.0.3
+      TITLE: StarDesk Dark 2.0.3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

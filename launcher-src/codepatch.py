@@ -190,6 +190,14 @@ for pat,what in BADGES:
 TW=find1('33 d2 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? ba 22 00 00 00 48 8d 8d b0 00 00 00 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00','toast widget centre')
 o=at(TW,39); assert o[13]==0xba and o[14]==N.index('kFillSolidWhite')
 G+=1; t=tok(o,14,'kFillAlmostWhiteAlpha250'); add(o,t,t,G)
+# The same frame-plus-centre construction in two more places (found by tracing every themed background
+# picture; neither could be opened on a Free account, so these two are by code analysis):
+#  - the File Transfer window's path dropdown: file_transfer_combo_view(@2x).png + kBorderAlmostWhiteAlpha250
+#  - the secondary-screen message box: virtual_display_messagebox_bk(@2x).png + kBorderGray243
+for pat,i,ln,old,what in (('33 d2 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? ba a0 00 00 00 48 8d 4d 58 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00 48 8d 4d 48',14,39,'kBorderAlmostWhiteAlpha250','file transfer combo centre'),
+                          ('33 d2 48 8d 4c 24 30 ff 15 ?? ?? ?? ?? ba 9b 00 00 00 48 8d 8d b0 00 00 00 e8 ?? ?? ?? ?? 48 8b d0 41 b8 01 00 00 00',14,39,'kBorderGray243','virtual display message box centre')):
+    o=at(find1(pat,what),ln); assert o[i-1]==0xba and o[i]==N.index(old)
+    G+=1; t=tok(o,i,'kFillAlmostWhiteAlpha250'); add(o,t,t,G)
 for o,n,a,g in P: assert d.count(o)==1,o.hex()
 assert max(len(o) for o,n,a,g in P)<=255
 print('code patches',len(P),'groups',G)
