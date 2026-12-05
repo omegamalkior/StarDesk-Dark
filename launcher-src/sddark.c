@@ -144,7 +144,11 @@ static void leave_marker(HANDLE hp, DWORD pid) {
 /* Running copies of the StarDesk window app (bin\StarDesk.exe only):
    returns 0 = none running, 2 = already in the chosen theme (leave it), 1 = was light, now closed. */
 static int g_force_restart;
-static int close_running(void) {
+static int close_running_k(int kill);
+static int close_running(void) { return close_running_k(1); }
+/* Same check without closing anything: 0 = none running, 1 = one not in the chosen theme, 2 = all themed. */
+static int running_state(void) { return close_running_k(0); }
+static int close_running_k(int kill) {
     int light = 0, themed = 0;
     for (int pass = 0; pass < 2; pass++) {
         HANDLE snap = CreateToolhelp32Snapshot(2 /*TH32CS_SNAPPROCESS*/, 0);
@@ -166,6 +170,7 @@ static int close_running(void) {
         if (pass == 0) {
             if (!light && !themed) return 0;
             if (!light) return 2;
+            if (!kill) return 1;
         }
     }
     Sleep(800);
@@ -358,11 +363,16 @@ static int patch(HANDLE hp) {
     if (nt > 3000) return 4;
     unsigned nsec = *(unsigned short *)(hdr + nt + 6), opt = *(unsigned short *)(hdr + nt + 20);
     unsigned char *sec = hdr + nt + 24 + opt;
-    for (int f = NACCFIX - 1; f >= 0; f--) { g_afirst[kAccentFix[f].pat] = (unsigned short)f; g_acnt[kAccentFix[f].pat]++; }
-    for (int i = 0; i < NPAT; i++) {
-        unsigned k = kPatOld[i][0] | (kPatOld[i][1] << 8);
-        if (!g_pcnt[k]) g_pstart[k] = (unsigned short)i;
-        g_pcnt[k]++;
+    /* the lookup tables are built once: a login start can patch a second StarDesk in the same run */
+    static int indexed;
+    if (!indexed) {
+        indexed = 1;
+        for (int f = NACCFIX - 1; f >= 0; f--) { g_afirst[kAccentFix[f].pat] = (unsigned short)f; g_acnt[kAccentFix[f].pat]++; }
+        for (int i = 0; i < NPAT; i++) {
+            unsigned k = kPatOld[i][0] | (kPatOld[i][1] << 8);
+            if (!g_pcnt[k]) g_pstart[k] = (unsigned short)i;
+            g_pcnt[k]++;
+        }
     }
     const SIZE_T CH = 8u << 20, OV = MAXPAT > TOKEN_COUNT * 4 ? MAXPAT : TOKEN_COUNT * 4, TB = TOKEN_COUNT * 4;
     unsigned char *buf = VirtualAlloc(NULL, CH + OV, 0x3000, 4);
@@ -663,7 +673,8 @@ void WinMainCRTStartup(void) {
     int updated = 0;
     if (wieq(cl, L"--updated")) { updated = 1; g_force_restart = 1; cl += wlen(cl); }
     ensure_watcher();
-    if (wieq(cl, L"--autostart")) { autostart = 1; cl += wlen(cl); }
+    /* At login, start StarDesk the way its own login start does: in the tray, without a window. */
+    if (wieq(cl, L"--autostart")) { autostart = 1; cl = L"--auto-run"; }
     if (wieq(cl, L"--settings")) {
         cl += wlen(cl);
         if (!settings_dialog()) ExitProcess(0);
@@ -673,7 +684,16 @@ void WinMainCRTStartup(void) {
         if (t == 2) { g_theme = 0; g_light = !windows_is_dark(); } else g_theme = t;
         g_accent = read_dword(kKey, L"UseAccent", 0) && read_accent_palette();
     }
-    if (autostart) Sleep(3000);   /* let StarDesk's own login start happen first */
+    /* At login Windows starts the Run entries in no fixed order and StarDesk's own login start can come
+       20 s or more after ours, so a fixed wait isn't enough: wait (up to a minute) until StarDesk's own
+       start is running and settled, then replace it. If StarDesk isn't set to start with Windows, start
+       it dark after the minute. */
+    if (autostart) {
+        for (int i = 0; i < 60 && running_state() == 0; i++) Sleep(1000);
+        Sleep(4000);
+    }
+    int relaunches = 0;
+again:;
 
     /* StarDesk's own helpers sometimes start the window program again by themselves (light) right
        after it is closed, or StarDesk's launcher just shows an existing copy instead of starting a new
@@ -739,6 +759,14 @@ void WinMainCRTStartup(void) {
         if (launcher_alive) DebugActiveProcessStop(pi.pid);
         CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
         if (r > 0) break;                          /* themed program found but colours not recognised: retrying won't help */
+    }
+    /* After a login start, keep an eye out for a minute and a half: if StarDesk's own login start still
+       comes along and replaces the dark copy with a light one, do it again (twice at most). */
+    if (autostart && r == 0 && relaunches < 2) {
+        for (int i = 0; i < 45; i++) {
+            Sleep(2000);
+            if (running_state() == 1) { relaunches++; Sleep(4000); goto again; }
+        }
     }
     if (r == 0 && updated) {
         /* restarted after an update: StarDesk comes back hidden in the tray, so show the window again
