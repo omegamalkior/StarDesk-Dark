@@ -5,7 +5,7 @@ What it does
 ------------
 Makes StarDesk open in a dark theme automatically:
   * your normal StarDesk shortcuts (desktop, Start menu, taskbar) open StarDesk in dark mode
-  * StarDesk switches to dark mode a few seconds after you sign in to Windows
+  * StarDesk starts in dark mode when you sign in to Windows (a "StarDesk Dark" task in Task Scheduler)
   * adds "StarDesk Dark" and "StarDesk Dark Settings" to the Start menu
   * if StarDesk is already open in light mode, the shortcut closes it and reopens it dark;
     if it is already dark, the shortcut just brings it to the front

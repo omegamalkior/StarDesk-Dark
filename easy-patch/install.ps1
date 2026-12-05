@@ -88,8 +88,20 @@ foreach ($s in @(@('StarDesk Dark.lnk', '', 'Start StarDesk in dark mode'),
 }
 Write-Host '  Added Start menu entries: StarDesk Dark, StarDesk Dark Settings'
 
-# 4. start dark at login (StarDesk's own login start opens it light; this restarts it dark a few seconds later)
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'StarDesk Dark' -Value ('"' + $dark + '" --autostart')
+# 4. start dark at sign-in (StarDesk's own sign-in start opens it light; this replaces it with a dark copy).
+#    A Task Scheduler logon task, because Windows 11 can skip entries in the Run key at sign-in.
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+try {
+    $u = "$env:USERDOMAIN\$env:USERNAME"
+    $act = New-ScheduledTaskAction -Execute $dark -Argument '--autostart' -WorkingDirectory $sd
+    $trg = New-ScheduledTaskTrigger -AtLogOn -User $u
+    $prn = New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Limited
+    $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+    Register-ScheduledTask -TaskName 'StarDesk Dark' -Action $act -Trigger $trg -Principal $prn -Settings $set -Description 'Starts StarDesk in the dark theme at sign-in' -Force | Out-Null
+    Remove-ItemProperty $runKey -Name 'StarDesk Dark' -ErrorAction SilentlyContinue   # older installs used the Run key
+} catch {
+    Set-ItemProperty $runKey -Name 'StarDesk Dark' -Value ('"' + $dark + '" --autostart')
+}
 Write-Host '  StarDesk will open in dark mode when you sign in'
 
 Write-Host ''

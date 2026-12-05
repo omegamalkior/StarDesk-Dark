@@ -33,6 +33,7 @@ foreach ($n in 'StarDesk Dark.lnk', 'StarDesk Dark Settings.lnk') {
     if (Test-Path $p) { Remove-Item $p -Force; Write-Host "  Removed Start menu entry: $n" }
 }
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'StarDesk Dark' -ErrorAction SilentlyContinue
+Unregister-ScheduledTask -TaskName 'StarDesk Dark' -Confirm:$false -ErrorAction SilentlyContinue
 # stop and remove the background update helper (restarts StarDesk after StarDesk Dark is updated)
 Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like 'watcher-*' -and $_.Path -like "$env:LOCALAPPDATA\StarDesk Dark\*" } | Stop-Process -Force -ErrorAction SilentlyContinue
 # StarDesk opened dark uses the Qt component copy in that folder: close it so the folder can be removed

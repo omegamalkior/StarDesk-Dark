@@ -22,7 +22,7 @@ The same Light / Dark / AMOLED theme as C++/Qt source, laid out as a pull reques
 - The window now dims behind terminal and port-forwarding dialogs instead of brightening.
 - Toasts, the File Transfer path dropdown and the secondary-screen message box no longer show a lighter block inside their frame.
 - The "Introducing StarDesk PRO" banner on the home page is dimmed in the dark themes.
-- Starting dark at sign-in is reliable again: it waits for StarDesk's own start instead of a fixed 3 seconds, and starts StarDesk in the tray like StarDesk does.
+- Starting dark at sign-in works again. Windows 11 was skipping the mod's startup entry, so the installer now adds a Task Scheduler logon task instead. The mod waits for StarDesk's own start and opens StarDesk in the tray like StarDesk does. Run the installer again to switch an existing install over.
 
 ### Source code
 **Source code (zip)** below is the whole repository: the launcher source, the installer scripts and the developer source.
