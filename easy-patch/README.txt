@@ -74,7 +74,7 @@ Files
   Uninstall StarDesk Dark.cmd   uninstaller (runs uninstall.ps1 as administrator)
   install.ps1 / uninstall.ps1   the actual install steps, readable in Notepad
 
-Tested against StarDesk 2.0.0.268 for Windows (64-bit, Windows 10 and 11). An earlier build of this mod
+Tested against StarDesk 2.0.1.283 for Windows (64-bit, Windows 10 and 11). An earlier build of this mod
 was for StarDesk 1.6.0.166.
 
 Things it keeps in %LOCALAPPDATA%\StarDesk Dark

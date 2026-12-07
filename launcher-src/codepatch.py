@@ -1,4 +1,4 @@
-# Small code patches for StarDesk 2.0.0.268 (same fixes as the 1.6.0.166 codepatch.py, re-located in 2.0).
+# Small code patches for StarDesk 2.0.1.283 (first located in 2.0.0.268; same fixes as the 1.6.0.166 codepatch.py).
 # Every site is found by its instruction bytes (addresses masked) and must be unique; then the exact 2.0 bytes
 # become the pattern. Each patch carries a group number: the launcher applies a group only if every pattern
 # in it was found, so a jump is never written without the code it jumps to.

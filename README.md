@@ -1,7 +1,7 @@
 # StarDesk Dark
 
 An unofficial dark theme for the StarDesk remote desktop client on Windows
-(built and tested against **StarDesk 2.0.0.268**; an earlier release was for 1.6.0.166).
+(built and tested against **StarDesk 2.0.1.283**; earlier releases were for 2.0.0.268 and 1.6.0.166).
 
 Themes: **Dark** (grey, in the style of MuMuPlayer's dark mode), **AMOLED** (pure black),
 **Windows accent colour**, and **Match Windows** (follows the Windows light/dark setting).
@@ -35,7 +35,7 @@ The release also has GitHub's automatic **Source code (zip)** download, which is
 
 ### Easy Patch - how to use
 
-1. Install StarDesk 2.0.0.268 if you have not already.
+1. Install StarDesk 2.0.1.283 if you have not already.
 2. Download `StarDesk-Dark-Easy-Patch.zip` from the release and unzip it.
 3. Double-click **Install StarDesk Dark** and choose **Yes** when Windows asks.
 4. Pick Dark or AMOLED any time from **Start > StarDesk Dark Settings**.
@@ -58,7 +58,7 @@ Windows SmartScreen may warn about the installer because it is not code-signed.
 
 ### Building the launcher
 
-Needs `clang`, `lld-link`, `llvm-dlltool`, `llvm-rc` and Python 3 (any OS), plus a copy of StarDesk 2.0.0.268:
+Needs `clang`, `lld-link`, `llvm-dlltool`, `llvm-rc` and Python 3 (any OS), plus a copy of StarDesk 2.0.1.283:
 
 ```sh
 cd launcher-src
@@ -85,4 +85,4 @@ files are in `developer-patch/docs/theme/integration-points.diff`, anchored by f
 
 - StarDesk, its name, logo and artwork belong to their owners. The recoloured artwork here is derived
   from StarDesk's own and is included only so the theme can be applied.
-- Tested on Windows 11 with StarDesk 2.0.0.268 (Dark, AMOLED and accent colour).
+- Tested on Windows 11 with StarDesk 2.0.1.283 (Dark, AMOLED and accent colour).
