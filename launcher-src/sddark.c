@@ -202,11 +202,16 @@ static const unsigned char kQwinWin[36] = {0x41,0xb8,0x01,0x00,0x00,0x00,0x48,0x
 /* window background brush: GetSysColorBrush(COLOR_WINDOW) (white) -> COLOR_WINDOWTEXT (black). That brush is
    what Windows shows in a new window before StarDesk has drawn its first frame - the white flash on opening. */
 static const unsigned char kQwinBrush[17] = {0xff,0x15,0xd4,0x67,0x0e,0x00,0xb9,0x05,0x00,0x00,0x00,0xff,0x15,0xf1,0x85,0x0e,0x00};
-static const QwFix kQwinFix[4] = {
+/* ...but Qt answers WM_ERASEBKGND itself without erasing ("backing store"), so that brush was never used and Windows
+   showed an unpainted (white) window when StarDesk is first opened from the tray. Send WM_ERASEBKGND on to
+   DefWindowProc instead (je to the "not handled" exit), which fills with the black brush before Qt's first frame. */
+static const unsigned char kQwinErase[10] = {0x41,0x83,0xf8,0x14,0x0f,0x84,0x9b,0x01,0x00,0x00};
+static const QwFix kQwinFix[5] = {
     { kQwinPal, 25, 1, {11}, {0x13} },                      /* Qt::black -> Qt::transparent (Base, Button) */
     { kQwinDark, 20, 3, {11, 12, 13}, {0x32, 0x32, 0x32} }, /* Dark #808080 -> #323232 */
     { kQwinWin, 36, 1, {9}, {0xe8} },                       /* Window uses that #323232 colour */
     { kQwinBrush, 17, 1, {7}, {0x08} },                     /* new windows start black, not white */
+    { kQwinErase, 10, 2, {6, 7}, {0x3c, 0x00} },            /* and Windows really erases them with it */
 };
 /* every StarDesk window: after Qt marks it dark (DWMWA_USE_IMMERSIVE_DARK_MODE), also give it StarDesk's
    title-bar colour (DWMWA_CAPTION_COLOR). Otherwise, with "Show accent colour on title bars" on, Windows paints its
@@ -241,7 +246,7 @@ static int prepare_qwindows(const WCHAR *rootdir) {
     }
     /* Qt's dark palette: plain labels and boxes (Base) see-through instead of a black slab; window backgrounds
        (Window) the same dark grey as StarDesk's title bar instead of black; Qt's "Dark" shade to that grey too */
-    for (int k = 0; found && k < 4; k++) {
+    for (int k = 0; found && k < 5; k++) {
         const unsigned char *pat = kQwinFix[k].pat; unsigned len = kQwinFix[k].len;
         for (DWORD i = 0; i + len <= n; i++) {
             if (b[i] != pat[0] || b[i + 1] != pat[1]) continue;

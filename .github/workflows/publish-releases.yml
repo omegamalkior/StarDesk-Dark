@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: stardesk-2.0.1.283
-      TITLE: StarDesk Dark for StarDesk 2.0.1.283
+      TAG: stardesk-2.0.1.283-2
+      TITLE: StarDesk Dark for StarDesk 2.0.1.283 (no white flash)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
